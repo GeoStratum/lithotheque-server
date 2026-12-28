@@ -15,7 +15,7 @@ By default, Lithotheque Hub listens exclusively on `127.0.0.1:8080`. This archit
 
 ## 2. Nginx Reverse Proxy Configuration
 
-Create `/etc/nginx/sites-available/litho-hub.conf`:
+Create `/etc/nginx/sites-available/lithotheque-server.conf`:
 
 ```nginx
 server {
@@ -28,8 +28,8 @@ server {
     listen 443 ssl http2;
     server_name hub.geostratum.local hub.yourcompany.com;
 
-    ssl_certificate /etc/ssl/certs/litho-hub.crt;
-    ssl_certificate_key /etc/ssl/private/litho-hub.key;
+    ssl_certificate /etc/ssl/certs/lithotheque-server.crt;
+    ssl_certificate_key /etc/ssl/private/lithotheque-server.key;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
 
@@ -59,7 +59,7 @@ server {
 
 Enable the configuration:
 ```bash
-sudo ln -s /etc/nginx/sites-available/litho-hub.conf /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/lithotheque-server.conf /etc/nginx/sites-enabled/
 sudo nginx -t
 sudo systemctl reload nginx
 ```

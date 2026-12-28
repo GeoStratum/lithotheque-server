@@ -1,6 +1,6 @@
 # Getting Started with Lithotheque Hub
 
-Welcome to **Lithotheque Base Camp Hub** (`litho-hub`). This guide walks field directors, geological survey leaders, and IT administrators through rapid setup in under 5 minutes.
+Welcome to **Lithotheque Base Camp Hub** (`lithotheque-server`). This guide walks field directors, geological survey leaders, and IT administrators through rapid setup in under 5 minutes.
 
 ---
 
@@ -29,14 +29,14 @@ Grab the latest release for your platform from the [Releases page](https://githu
 ### 2. Install
 - **Linux (Debian/Ubuntu)**:
   ```bash
-  sudo dpkg -i litho-hub_v1.0.0_amd64.deb
+  sudo dpkg -i lithotheque-server_v1.0.0_amd64.deb
   ```
 - **Windows**:
-  Download `litho-hub.exe` and place it in your chosen working directory.
+  Download `lithotheque-server.exe` and place it in your chosen working directory.
 
 ### 3. Place your License Key
 Place your `license.key` provided by GeoStratum into:
-- Linux: `/etc/litho-hub/license.key`
+- Linux: `/etc/lithotheque-server/license.key`
 - Windows: `C:\ProgramData\Lithotheque Hub\license.key`
 
 *(Note: Without a license key, the Hub operates in Demonstration Mode with a 3-device concurrent limit).*
@@ -44,10 +44,10 @@ Place your `license.key` provided by GeoStratum into:
 ### 4. Start the Service
 - **Linux**:
   ```bash
-  sudo systemctl start litho-hub
+  sudo systemctl start lithotheque-server
   ```
 - **Windows**:
-  Run `.\litho-hub.exe -config config.json` in PowerShell.
+  Run `.\lithotheque-server.exe -config config.json` in PowerShell.
 
 ### 5. Open the Dashboard
 Navigate to `http://localhost:8080` in your web browser. You will see:

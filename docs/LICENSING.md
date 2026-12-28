@@ -31,9 +31,9 @@ Licensing is verified 100% locally using **digital asymmetric signatures**:
 
 1. Receive your `license.key` file from GeoStratum upon order completion.
 2. Deposit the key on the server:
-   - **Linux**: `/etc/litho-hub/license.key`
+   - **Linux**: `/etc/lithotheque-server/license.key`
    - **Windows**: `C:\ProgramData\Lithotheque Hub\license.key`
-3. Restart the service (`sudo systemctl restart litho-hub` or `Restart-Service LithoHub`).
+3. Restart the service (`sudo systemctl restart lithotheque-server` or `Restart-Service LithoHub`).
 4. The dashboard header will reflect your organization name and active peer quota.
 
 ---

@@ -12,14 +12,14 @@
         <MajorUpgrade DowngradeErrorMessage="A newer version of Lithotheque Server is already installed." />
         <MediaTemplate EmbedCab="yes" />
 
-        <Icon Id="LithoHubIcon" SourceFile="litho-hub.ico" />
+        <Icon Id="LithoHubIcon" SourceFile="lithotheque-server.ico" />
         <Property Id="ARPPRODUCTICON" Value="LithoHubIcon" />
 
         <Directory Id="TARGETDIR" Name="SourceDir">
             <Directory Id="ProgramFiles64Folder">
                 <Directory Id="INSTALLFOLDER" Name="Lithotheque Server">
                     <Component Id="HubExecutable" Guid="72449F60-234B-4E38-A32B-824F3A5EE511">
-                        <File Id="LithoHubExe" Source="litho-hub.exe" KeyPath="yes" />
+                        <File Id="LithoHubExe" Source="lithotheque-server.exe" KeyPath="yes" />
                         
                         <ServiceInstall Id="ServiceInstaller"
                                         Type="ownProcess"

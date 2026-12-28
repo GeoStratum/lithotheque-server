@@ -49,7 +49,7 @@
 
 ## 🌍 Overview
 
-**lithotheque-server** (`litho-hub`) is an autonomous, self-hosted edge server engineered specifically for remote geological expeditions, university field geology courses, geotechnical consultancies, and sovereign mining explorations.
+**lithotheque-server** (`lithotheque-server`) is an autonomous, self-hosted edge server engineered specifically for remote geological expeditions, university field geology courses, geotechnical consultancies, and sovereign mining explorations.
 
 Operating directly on an expedition server, rugged field tablet, Docker container, or headless mini-PC (such as Raspberry Pi 5 or Intel NUC), it acts as the centralized offline repository for mobile devices running the **Lithotheque** application (Android & iOS). Field geologists and students synchronize observations, structural measurements (strike, dip, plunge), and high-resolution outcrop photographs over encrypted WireGuard peer-to-peer Wi-Fi or ad-hoc hotspots—**with zero internet, zero cloud dependencies, and zero third-party tracking.**
 
@@ -102,10 +102,10 @@ Official releases provide pre-compiled, self-contained packages for standard OS 
 
 | Platform | Arch | Typical Deployment Hardware | Release Package |
 | :--- | :--- | :--- | :--- |
-| **Linux Debian / Ubuntu** | `x86_64` (AMD64) | Enterprise servers, Cloud VMs, Field laptops (Dell, Lenovo) | `litho-hub_<version>_amd64.deb` |
-| **Linux Debian / Raspberry Pi** | `aarch64` (ARM64) | Raspberry Pi 4 / 5, AWS Graviton, Ampere Altra | `litho-hub_<version>_arm64.deb` |
-| **Windows Desktop & Server** | `x86_64` (x64) | Windows 10/11, Windows Server 2019/2022/2025 | `litho-hub-windows-x64.msi` |
-| **Windows on ARM** | `ARM64` | Windows on ARM | `litho-hub-windows-arm64.msi` |
+| **Linux Debian / Ubuntu** | `x86_64` (AMD64) | Enterprise servers, Cloud VMs, Field laptops (Dell, Lenovo) | `lithotheque-server_<version>_amd64.deb` |
+| **Linux Debian / Raspberry Pi** | `aarch64` (ARM64) | Raspberry Pi 4 / 5, AWS Graviton, Ampere Altra | `lithotheque-server_<version>_arm64.deb` |
+| **Windows Desktop & Server** | `x86_64` (x64) | Windows 10/11, Windows Server 2019/2022/2025 | `lithotheque-server-windows-x64.msi` |
+| **Windows on ARM** | `ARM64` | Windows on ARM | `lithotheque-server-windows-arm64.msi` |
 | **Docker (OCI Container)** | `AMD64 & ARM64` | Docker Compose, Podman, Kubernetes, Synology / QNAP NAS | `ghcr.io/geostratum/lithotheque-server:latest` |
 
 Download the latest version from the **[Official GitHub Releases](https://github.com/GeoStratum/lithotheque-server/releases/latest)** or pull the container from GHCR.
@@ -129,9 +129,9 @@ services:
       - "8080:8080/tcp"
       - "51820:51820/udp"
     volumes:
-      - ./config:/etc/litho-hub
-      - ./data:/var/lib/litho-hub/data
-      - ./exports:/var/lib/litho-hub/exports
+      - ./config:/etc/lithotheque-server
+      - ./data:/var/lib/lithotheque-server/data
+      - ./exports:/var/lib/lithotheque-server/exports
     environment:
       - PUID=1000
       - PGID=1000
@@ -146,14 +146,14 @@ docker compose up -d
 
 ```bash
 # 1. Download and install the Debian package
-sudo dpkg -i litho-hub_v1.0.0_amd64.deb
+sudo dpkg -i lithotheque-server_v1.0.0_amd64.deb
 
 # 2. Deposit your commercial license key
-sudo cp license.key /etc/litho-hub/license.key
-sudo chown -R litho-hub:litho-hub /etc/litho-hub/
+sudo cp license.key /etc/lithotheque-server/license.key
+sudo chown -R lithotheque-server:lithotheque-server /etc/lithotheque-server/
 
 # 3. Enable and start the systemd daemon
-sudo systemctl enable --now litho-hub
+sudo systemctl enable --now lithotheque-server
 
 # 4. Access the web dashboard
 # Open your browser at http://127.0.0.1:8080
@@ -169,7 +169,7 @@ New-Item -ItemType Directory -Force -Path "C:\ProgramData\Lithotheque Hub"
 Copy-Item license.key "C:\ProgramData\Lithotheque Hub\license.key"
 
 # 3. Launch the server binary
-.\litho-hub.exe -config config.json
+.\lithotheque-server.exe -config config.json
 
 # 4. Access the dashboard at http://localhost:8080
 ```

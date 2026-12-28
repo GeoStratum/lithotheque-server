@@ -11,41 +11,41 @@ Download the official `.deb` package matching your server's architecture from th
 
 ```bash
 # For Intel / AMD 64-bit servers:
-sudo dpkg -i litho-hub_v1.0.0_amd64.deb
+sudo dpkg -i lithotheque-server_v1.0.0_amd64.deb
 
 # For ARM64 servers (Raspberry Pi 4/5, Graviton, Ampere):
-sudo dpkg -i litho-hub_v1.0.0_arm64.deb
+sudo dpkg -i lithotheque-server_v1.0.0_arm64.deb
 ```
 
 The Debian package automatically configures:
-- Binary deployed to `/usr/local/bin/litho-hub`.
-- Dedicated system service user `litho-hub`.
-- Configuration and license directory at `/etc/litho-hub/`.
-- Data and GIS export directory at `/var/lib/litho-hub/data/`.
-- Systemd service unit at `/etc/systemd/system/litho-hub.service`.
+- Binary deployed to `/usr/local/bin/lithotheque-server`.
+- Dedicated system service user `lithotheque-server`.
+- Configuration and license directory at `/etc/lithotheque-server/`.
+- Data and GIS export directory at `/var/lib/lithotheque-server/data/`.
+- Systemd service unit at `/etc/systemd/system/lithotheque-server.service`.
 
 ### Step 2: License Deployment
-Deposit your signed `license.key` into `/etc/litho-hub/` and assign permissions:
+Deposit your signed `license.key` into `/etc/lithotheque-server/` and assign permissions:
 
 ```bash
-sudo cp license.key /etc/litho-hub/license.key
-sudo chown -R litho-hub:litho-hub /etc/litho-hub/
-sudo chmod 600 /etc/litho-hub/license.key
+sudo cp license.key /etc/lithotheque-server/license.key
+sudo chown -R lithotheque-server:lithotheque-server /etc/lithotheque-server/
+sudo chmod 600 /etc/lithotheque-server/license.key
 ```
 
 ### Step 3: Service Management
 ```bash
 # Enable automatic startup on boot
-sudo systemctl enable litho-hub
+sudo systemctl enable lithotheque-server
 
 # Start the service
-sudo systemctl start litho-hub
+sudo systemctl start lithotheque-server
 
 # Check operational status
-sudo systemctl status litho-hub
+sudo systemctl status lithotheque-server
 
 # Stream real-time operational logs
-sudo journalctl -u litho-hub -f
+sudo journalctl -u lithotheque-server -f
 ```
 
 ---
@@ -64,7 +64,7 @@ New-Item -ItemType Directory -Force -Path "C:\ProgramData\Lithotheque Hub\export
 ### Step 2: Binary & License Placement
 ```powershell
 # Copy executable and license
-Copy-Item litho-hub.exe "C:\Program Files\Lithotheque Hub\"
+Copy-Item lithotheque-server.exe "C:\Program Files\Lithotheque Hub\"
 Copy-Item license.key "C:\ProgramData\Lithotheque Hub\license.key"
 ```
 
@@ -86,7 +86,7 @@ Using PowerShell:
 
 ```powershell
 New-Service -Name "LithoHub" `
-            -BinaryPathName '"C:\Program Files\Lithotheque Hub\litho-hub.exe" -config "C:\ProgramData\Lithotheque Hub\config.json"' `
+            -BinaryPathName '"C:\Program Files\Lithotheque Hub\lithotheque-server.exe" -config "C:\ProgramData\Lithotheque Hub\config.json"' `
             -DisplayName "Lithotheque Base Camp Hub" `
             -Description "Lithotheque Sovereign Field Synchronization Service" `
             -StartupType Automatic

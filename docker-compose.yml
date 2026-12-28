@@ -1,23 +1,56 @@
 services:
-  litho-hub:
+  lithotheque-server:
     image: ghcr.io/geostratum/lithotheque-server:latest
     container_name: lithotheque-server
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       # Web Dashboard and Management API
       - "8080:8080/tcp"
+      # Uncomment for native custom-domain HTTPS / Let's Encrypt:
+      # - "443:443/tcp"
+      # - "80:80/tcp"
       # WireGuard Peer-to-Peer Mobile Sync
       - "51820:51820/udp"
     volumes:
-      # Configuration and License key
-      - ./config:/etc/litho-hub:ro
-      # Geological observations database and photos
-      - ./data:/var/lib/litho-hub/data
+      # Writable config directory so /settings can save config.json and Argon2id admin password
+      - ./config:/etc/lithotheque-server
+      # Geological observations photos, WireGuard state and backups
+      - ./data:/var/lib/lithotheque-server/data
       # Consolidated GIS exports (GeoPackage, GeoJSON, CSV, GPX, KML)
-      - ./exports:/var/lib/litho-hub/exports
+      - ./exports:/var/lib/lithotheque-server/exports
     environment:
       - TZ=UTC
+      - LITHO_DB_DRIVER=postgres
+      - LITHO_DB_DSN=postgres://litho:${POSTGRES_PASSWORD:-litho_local_secret}@postgres:5432/lithotheque?sslmode=disable
+      - LITHO_WRITE_QUEUE_SIZE=512
+      - LITHO_WRITE_WORKERS=4
+      # Optional: AES-256-GCM encryption at rest key (keep outside ./data)
+      # - LITHO_DATA_KEY=${LITHO_DATA_KEY}
     cap_add:
       - NET_ADMIN
+      - NET_BIND_SERVICE
     security_opt:
       - no-new-privileges:true
+
+  postgres:
+    image: postgres:19-alpine
+    container_name: lithotheque-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=lithotheque
+      - POSTGRES_USER=litho
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-litho_local_secret}
+    volumes:
+      # PostgreSQL 18+ official images mount at /var/lib/postgresql
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litho -d lithotheque"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
