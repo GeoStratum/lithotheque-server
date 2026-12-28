@@ -1,62 +1,63 @@
 # Error Codes & Troubleshooting Reference
 
-This document provides an exhaustive reference of error codes, diagnostic recipes, and resolution procedures for **Lithotheque Base Camp Hub**.
+Reference of error codes, built-in diagnostic probes, and recovery recipes for **Lithotheque Server** (`v3.4.0`).
 
 ---
 
 ## 1. System Error Code Catalog
 
-### Licensing & Activation Codes (`ERR_LIC_*`)
+### Licensing & Activation (`ERR_LIC_*`)
 
 | Code | Severity | Description | Resolution |
 | :--- | :--- | :--- | :--- |
-| **`ERR_LIC_NOT_FOUND`** | Critical | `license.key` file is missing from the configured path. | Place a valid `license.key` into `/etc/lithotheque-server/` or `C:\ProgramData\Lithotheque Hub\`. |
-| **`ERR_LIC_INVALID_SIG`** | Critical | Cryptographic signature verification failed (Ed25519/Dilithium). | File was corrupted or modified. Redownload the untouched key from your GeoStratum portal. |
-| **`ERR_LIC_EXPIRED`** | High | Annual subscription license period has elapsed. | Contact GeoStratum (`communication@geostratum.eu`) to renew your subscription. |
-| **`ERR_LIC_PEER_QUOTA`** | Medium | Active connected devices exceed licensed capacity (`max_peers`). | Upgrade your commercial tier (e.g., from *Team* [5] to *Base Camp* [20] or *Promotion* [50]). |
+| **`ERR_LIC_NOT_FOUND`** | Critical | `license.key` missing from configured path. | Place a valid `license.key` in `/etc/lithotheque-server/` or `C:\ProgramData\Lithotheque Server\`. |
+| **`ERR_LIC_INVALID_SIG`** | Critical | Ed25519 / ML-DSA signature verification failed. | Redownload the untouched `license.key` from GeoStratum. |
+| **`ERR_LIC_EXPIRED`** | High | Maintenance or subscription expired. | Contact `communication@geostratum.eu`. |
+| **`ERR_LIC_PEER_QUOTA`** | Medium | Active devices exceed licensed `max_peers`. | Upgrade your commercial tier. |
 
----
-
-### Networking & WireGuard Codes (`ERR_WG_*`)
+### Networking & WireGuard (`ERR_WG_*`)
 
 | Code | Severity | Description | Resolution |
 | :--- | :--- | :--- | :--- |
-| **`ERR_WG_PORT_BIND`** | High | Port `51820/UDP` is already in use by another service. | Identify the conflicting process (`lsof -i :51820` or `netstat -ano`) or alter `wireguard_port` in `config.json`. |
-| **`ERR_WG_PEER_HANDSHAKE`**| Medium | Mobile client scanned the QR code but handshake failed. | Check firewall rules: ensure `51820/UDP` is permitted in UFW/Windows Defender. |
-| **`ERR_WG_IP_EXHAUSTION`** | High | Internal subnet (`10.42.0.0/24`) has run out of available addresses. | Restart service to clear expired dynamic peer leases. |
+| **`ERR_WG_PORT_BIND`** | High | `51820/UDP` already in use. | Use **Test UDP Port** in `/settings` or change `wireguard_port`. |
+| **`ERR_WG_PEER_HANDSHAKE`** | Medium | Handshake failed after QR scan. | Allow `51820/UDP` in firewall (UFW / Windows Defender). |
+| **`ERR_WG_IP_EXHAUSTION`** | High | Subnet `10.42.0.0/24` exhausted. | Restart service to purge stale leases. |
 
----
-
-### Database & Storage Codes (`ERR_DB_*`)
+### Database & Storage (`ERR_DB_*`)
 
 | Code | Severity | Description | Resolution |
 | :--- | :--- | :--- | :--- |
-| **`ERR_DB_LOCKED`** | Medium | SQLite database busy timeout (> 5000ms) under heavy write load. | Verify storage disk IOPS. Ensure the database is hosted on an SSD, not a slow USB flash drive. |
-| **`ERR_DB_DISK_FULL`** | Critical | Insufficient disk storage space remaining on host volume. | Free up disk space or prune old consolidated export archives in `/exports/`. |
-| **`ERR_DB_CORRUPT`** | Critical | SQLite page corruption detected by SQLite engine. | Restore the latest healthy backup using the [Disaster Recovery Runbook](04_BACKUP_AND_DISASTER_RECOVERY.md). |
+| **`ERR_DB_LOCKED`** | Medium | SQLite busy timeout under concurrent load. | Switch to **PostgreSQL 19.0** (`auto` mode) and increase `write_queue_size`. |
+| **`ERR_DB_DISK_FULL`** | Critical | Insufficient disk space. | Free disk space or prune old exports. |
+| **`ERR_DB_CORRUPT`** | Critical | Database corruption detected. | Restore from backup via [04_BACKUP_AND_DISASTER_RECOVERY.md](04_BACKUP_AND_DISASTER_RECOVERY.md). |
 
 ---
 
-## 2. Troubleshooting Diagnostic Recipes
+## 2. Diagnostic Recipes
 
-### Problem: Field tablet camera scans QR code, but synchronization does not start
-1. Verify the WireGuard UDP listener is active on the server:
-   ```bash
-   sudo ss -u -l -p -n | grep 51820
-   ```
-2. Verify local firewall permissions:
-   ```bash
-   sudo ufw status | grep 51820
-   ```
-3. Ensure both the server and mobile devices are connected to the exact same Wi-Fi subnet or local ad-hoc access point with client isolation disabled.
+### Built-In `/settings` Probes
+Before digging through logs, use the one-click probes in **`/settings`**:
+- **Test TCP Port** / **Test UDP Port**
+- **Test Database Connection** (PostgreSQL 19 or SQLite 3.55)
+- **Test Directory** (write permission check)
+- **Verify Domain / Certificate** (TLS chain & expiry)
+- **Test SMTP** (supports unauthenticated internal relay on port 25)
+- **Test OIDC Discovery** (fetches `/.well-known/openid-configuration`)
 
-### Problem: Web dashboard displays "Licence: Vérification..." indefinitely
-1. Check that the service process has read permissions on `license.key`:
-   ```bash
-   ls -la /etc/lithotheque-server/license.key
-   # Expected: -rw------- 1 lithotheque-server lithotheque-server
-   ```
-2. View service startup log messages:
-   ```bash
-   sudo journalctl -u lithotheque-server -n 50 --no-pager
-   ```
+### Locked Out of Admin Password
+Run on the server host:
+```bash
+lithotheque-server -config /etc/lithotheque-server/config.json --reset-admin-password
+```
+
+### SSO User Sees `403 Access Denied` or Cannot See `/settings`
+1. Copy the user's `ID` (`oid` / `sub`) displayed on the 403 screen.
+2. Add it (or better, their **IdP group name/ID**) in **`/settings`** under:
+   - **Tier 1** (`service_allowed_groups` / `service_allowed_user_ids`) for `/`.
+   - **Tier 2** (`qr_allowed_groups` / `qr_allowed_user_ids`) for `/badges`.
+   - **Tier 3** (`allowed_groups` / `allowed_emails` / `allowed_user_ids`) for `/settings`.
+3. Ensure your IdP emits the `groups` claim in the `id_token`.
+
+### Managed PostgreSQL 19.0 Does Not Start
+- Check port `127.0.0.1:54329` is free (`ss -tulpn | grep 54329` or `netstat -ano`).
+- Review logs: `sudo journalctl -u lithotheque-server -n 80 --no-pager`.

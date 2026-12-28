@@ -1,56 +1,58 @@
-# Base Camp Operations & User Guide
+# Lithotheque Server — Operations & User Guide
 
-This guide covers day-to-day base camp operations, real-time observation management, structural geology calculations, and consolidated GIS data exporting with **Lithotheque Base Camp Hub**.
+This guide covers day-to-day operations, real-time observation management, structural geology calculations, server configuration, and consolidated GIS data exporting with **Lithotheque Server** (`v3.4.0`).
 
 ---
 
 ## 1. Web Dashboard Interface Overview
 
-The Lithotheque Hub user interface is structured into three specialized workspace panels optimized for large monitors and field laptops:
+The Lithotheque Server interface provides three main workspace tabs:
+- **Field Hub & Map (`/`)**: three-panel workspace with Observation Tree, interactive Leaflet map + WMS geological overlays, and real-time Stereonet + Consolidated Exports.
+- **QR Codes & Badges Matrix (`/badges`)**: device enrollment QR generation, peer status, and revocation (restricted to authorized QR managers & admins when SSO RBAC is enabled).
+- **Server Configuration (`/settings`)**: enterprise configuration console in **43 languages** with RTL support and **per-user client-side language isolation** (two concurrent SSO users can use different languages without conflict).
 
 ```
 ┌─────────────────────────┬───────────────────────────────────────────┬─────────────────────────┐
 │     LEFT SIDEBAR        │              CENTER PANEL                 │      RIGHT SIDEBAR      │
 │  - Observation Tree     │  - High-Definition Leaflet Map            │  - Dynamic Stereonet    │
 │  - Full-Text Search     │  - Structural Strike/Dip T-Symbols        │    (Wulff / Schmidt)    │
-│  - Rock Type Filter     │  - BRGM 1/50,000 WMS Geological Layer     │  - QR Enrollment Box    │
-│  - Tag Filtering        │  - Outcrop Inspection Popup               │  - One-Click GIS Export │
+│  - Rock Type Filter     │  - GeoStratum / BRGM WMS Overlay          │  - One-Click GIS Export │
+│  - Tag Filtering        │  - Outcrop Inspection Popup               │                         │
 └─────────────────────────┴───────────────────────────────────────────┴─────────────────────────┘
 ```
 
 ---
 
-## 2. Real-Time Geological Map
+## 2. Enterprise Configuration Console (`/settings`)
 
-- **Structural Geology T-Symbols**: Each planar measurement (bedding, cleavage, schistosity, fault plane) is rendered on the map with its standardized structural dip symbol showing strike orientation and dip angle.
-- **BRGM 1/50,000 Geological WMS Layer**: Toggle and adjust the opacity of the official French Geological Survey (BRGM) map overlay using the slider in the top-right corner to cross-reference field observations with regional geology.
-- **Outcrop Detail Inspector**: Clicking any point opens a modal with high-resolution field photos, lithological descriptions, author, timestamps, GPS accuracy, and structural measurements.
+![Enterprise Settings Overview](screenshots/settings-enterprise-overview.png)
+
+- **Quick Setup Profiles**: 1-click presets for Local Network (HTTP), Public Domain (Let's Encrypt Auto HTTPS), Corporate / Any CA (PEM / `.pfx` / `.p12`), and Cloud / Reverse Proxy.
+- **Database Engine & Write Queue**: plug-and-play PostgreSQL 19.0 auto-install or embedded SQLite 3.55.0 WAL, plus tunable async write queue and live telemetry.
+- **Built-in Probes**: test TCP/UDP ports, DB connection, data directory write access, TLS certificate/domain, SMTP relay, and OIDC discovery without leaving the browser.
+
+![Enterprise SSO & 3-Tier RBAC](screenshots/settings-sso-rbac.png)
 
 ---
 
 ## 3. Dynamic Stereographic Net (Stereonet)
 
-Lithotheque Hub features a real-time structural geology computation engine directly embedded into the web interface:
-
-- **Projection Types**:
-  - **Schmidt Projection (Lambert Equal-Area)**: Default for density contouring and statistical clustering.
-  - **Wulff Projection (Equal-Angle / Stereographic)**: For angular measurements and true circular representations.
-- **Dynamic Filtering**: The stereonet automatically recalculates and updates in real time based on active filters (e.g., filter by rock type *"Metamorphic"* or tag *"Fold hinge"* to isolate specific deformation phases).
+- **Schmidt Projection (Lambert Equal-Area)**: default for density contouring and statistical clustering.
+- **Wulff Projection (Equal-Angle / Stereographic)**: for angular measurements and true circular representations.
+- Updates in real time based on active observation filters.
 
 ---
 
 ## 4. Master GIS Exports
 
-Click any of the consolidated export buttons in the right sidebar to download an updated dataset:
-
 | Format | Extension | Intended Usage |
 | :--- | :--- | :--- |
-| **GeoPackage** | `.gpkg` | Master project file ready for drag-and-drop into **QGIS** or **ArcGIS Pro** with pre-styled symbology. |
-| **GeoJSON** | `.geojson` | Standard vector data for web applications, Python (GeoPandas), and Mapbox. |
-| **Spreadsheet** | `.csv` | Tabular data for statistical analysis, geochemical correlations, Excel, and R. |
-| **Garmin GPS** | `.gpx` | Waypoints and tracks for field handheld GPS devices. |
-| **Google Earth** | `.kml` | 3D outcrop visualizations with field photo markers. |
-| **Complete Archive**| `.zip` | Full uncompressed package containing original high-resolution photos, metadata, and SQLite database. |
+| **GeoPackage** | `.gpkg` | Master project file ready for **QGIS** or **ArcGIS Pro**. |
+| **GeoJSON** | `.geojson` | Vector data for web applications, Python (GeoPandas), and Mapbox. |
+| **Spreadsheet** | `.csv` | Tabular data for statistics, Excel, and R. |
+| **Garmin GPS** | `.gpx` | Waypoints and tracks for handheld GPS devices. |
+| **Google Earth** | `.kml` | 3D outcrop visualizations with photo pins. |
+| **Complete Archive** | `.zip` | Full package with original high-res photos, metadata, and SQLite database. |
 
 ---
 
@@ -59,4 +61,3 @@ Click any of the consolidated export buttons in the right sidebar to download an
 ![Observation Details & ICS Stratigraphy](images/observation-details.webp)
 
 ![WireGuard QR Pairing](images/wireguard-qr-pairing.webp)
-
